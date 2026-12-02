@@ -37,7 +37,7 @@ Feature diferencial: sistema de amigos donde una persona puede crear alarmas en 
 | Notifs | expo-notifications (locales + geofence) + push remotas (friend requests, cross-agenda alarms) |
 | Backend | Node 20 + Express + Better-Auth + Drizzle ORM + Zod |
 | DB | Turso (libSQL/SQLite serverless) |
-| Repo | npm run workspaces + TypeScript |
+| Repo | npm workspaces + TypeScript |
 | Hosting | Render (api), EAS Build cloud (APK preview + AAB production) |
 
 ## Estructura
@@ -57,7 +57,7 @@ packages/
 ### Requisitos
 
 - Node 20+
-- npm run (instalar con `npm i -g npm run` si no lo tienes)
+- npm 10+ (incluido con Node 20+)
 - Cuenta Turso con una database creada
 - Para dev móvil: Expo Go para iteración inicial, o development build (local con Android Studio o cloud con EAS Build) para features con código nativo (push remotas, geofencing background)
 
@@ -221,12 +221,12 @@ Los móviles con el APK `preview` ya instalado descargan el cambio al siguiente 
 
 ## Gotchas conocidos
 
-### npm run + Expo + monorepo
+### npm workspaces + Expo + monorepo
 
 Combinación con fricciones específicas. Resumen de qué hicimos:
 
-- `apps/mobile/metro.config.js` mantiene `disableHierarchicalLookup` en `false` (no `true` como en monorepos npm/yarn). npm run necesita que Metro escale el árbol porque las deps transitivas viven en `node_modules/.npm run/{pkg}/node_modules` como symlinks.
-- Si Metro falla con `Unable to resolve "X" from "apps/mobile/app/..."`, normalmente es una dep transitiva que hay que **promover a direct dep**. Casos resueltos: `@expo/metro-runtime`, `react-native-css-interop`, `intl-pluralrules`.
+- `apps/mobile/metro.config.js` mantiene `disableHierarchicalLookup` en `false`. `npm workspaces` necesita que Metro escale el árbol para resolver correctamente las dependencias compartidas del monorepo.
+
 - `packages/shared` usa imports sin `.js` para que Metro los resuelva como `.ts`. `packages/db` mantiene `.js` (drizzle-kit lo ejecuta con NodeNext).
 - Tras añadir/cambiar deps, lanza con `npm run dev:mobile -- --clear`.
 
