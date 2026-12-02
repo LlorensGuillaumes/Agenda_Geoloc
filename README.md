@@ -37,7 +37,7 @@ Feature diferencial: sistema de amigos donde una persona puede crear alarmas en 
 | Notifs | expo-notifications (locales + geofence) + push remotas (friend requests, cross-agenda alarms) |
 | Backend | Node 20 + Express + Better-Auth + Drizzle ORM + Zod |
 | DB | Turso (libSQL/SQLite serverless) |
-| Repo | pnpm workspaces + TypeScript |
+| Repo | npm run workspaces + TypeScript |
 | Hosting | Render (api), EAS Build cloud (APK preview + AAB production) |
 
 ## Estructura
@@ -57,7 +57,7 @@ packages/
 ### Requisitos
 
 - Node 20+
-- pnpm (instalar con `npm i -g pnpm` si no lo tienes)
+- npm run (instalar con `npm i -g npm run` si no lo tienes)
 - Cuenta Turso con una database creada
 - Para dev móvil: Expo Go para iteración inicial, o development build (local con Android Studio o cloud con EAS Build) para features con código nativo (push remotas, geofencing background)
 
@@ -82,7 +82,7 @@ cp apps/mobile/.env.example apps/mobile/.env
 ### Instalar dependencias
 
 ```sh
-pnpm install
+npm install
 ```
 
 ### Migrar la DB
@@ -90,8 +90,8 @@ pnpm install
 Una vez configurado `packages/db/.env` con tu Turso:
 
 ```sh
-pnpm db:generate    # solo si tocas el schema
-pnpm db:migrate     # aplica las migraciones a Turso
+npm run db:generate    # solo si tocas el schema
+npm run db:migrate     # aplica las migraciones a Turso
 ```
 
 ## Workflow de desarrollo
@@ -100,11 +100,11 @@ Necesitas **dos terminales abiertas en la raíz del proyecto**:
 
 ```sh
 # Terminal 1 — backend
-pnpm dev:api
+npm run dev:api
 # Express en http://0.0.0.0:4000
 
 # Terminal 2 — mobile
-pnpm dev:mobile
+npm run dev:mobile
 # Metro bundler + QR para Expo Go (Fase 3)
 ```
 
@@ -119,13 +119,13 @@ Si cambias de red WiFi, actualiza la IP.
 ## Comandos útiles
 
 ```sh
-pnpm dev:api              # arranca el backend con tsx watch
-pnpm dev:mobile           # arranca Metro + QR
-pnpm dev:mobile -- --clear  # arranca limpiando caché Metro (necesario tras añadir deps)
-pnpm typecheck            # tsc --noEmit en todos los workspaces
-pnpm db:generate          # nueva migración desde el schema
-pnpm db:migrate           # aplica migraciones pendientes
-pnpm db:studio            # abre Drizzle Studio (UI web para inspeccionar la DB)
+npm run dev:api              # arranca el backend con tsx watch
+npm run dev:mobile           # arranca Metro + QR
+npm run dev:mobile -- --clear  # arranca limpiando caché Metro (necesario tras añadir deps)
+npm run typecheck            # tsc --noEmit en todos los workspaces
+npm run db:generate          # nueva migración desde el schema
+npm run db:migrate           # aplica migraciones pendientes
+npm run db:studio            # abre Drizzle Studio (UI web para inspeccionar la DB)
 ```
 
 ### Inspeccionar la DB
@@ -163,7 +163,7 @@ Variables de entorno a configurar en el panel de Render:
 
 > `PORT` lo asigna Render automáticamente; nuestro `env.ts` lo lee con `z.coerce.number()`.
 
-**Migraciones**: se siguen aplicando desde local con `pnpm db:migrate` apuntando a Turso. Render solo consume la DB; no ejecuta migraciones.
+**Migraciones**: se siguen aplicando desde local con `npm run db:migrate` apuntando a Turso. Render solo consume la DB; no ejecuta migraciones.
 
 Tras el primer deploy, actualiza `apps/mobile/.env` para que el móvil apunte al backend público:
 
@@ -175,7 +175,7 @@ Y reconstruye la APK (`cd apps/mobile && npx expo run:android`) para que los ami
 
 ### Mobile
 
-- **Desarrollo iterativo**: Expo Go en LAN (`pnpm dev:mobile`) o development build local (`cd apps/mobile && npx expo run:android`, requiere Android Studio + USB).
+- **Desarrollo iterativo**: Expo Go en LAN (`npm run dev:mobile`) o development build local (`cd apps/mobile && npx expo run:android`, requiere Android Studio + USB).
 - **Distribución a amigos/testers**: **EAS Build perfil `preview`** — genera un APK descargable por URL desde el cloud (sin USB).
 - **Producción Play Store**: EAS Build perfil `production` → genera `.aab` para subir a Google Play.
 
@@ -221,14 +221,14 @@ Los móviles con el APK `preview` ya instalado descargan el cambio al siguiente 
 
 ## Gotchas conocidos
 
-### pnpm + Expo + monorepo
+### npm run + Expo + monorepo
 
 Combinación con fricciones específicas. Resumen de qué hicimos:
 
-- `apps/mobile/metro.config.js` mantiene `disableHierarchicalLookup` en `false` (no `true` como en monorepos npm/yarn). pnpm necesita que Metro escale el árbol porque las deps transitivas viven en `node_modules/.pnpm/{pkg}/node_modules` como symlinks.
+- `apps/mobile/metro.config.js` mantiene `disableHierarchicalLookup` en `false` (no `true` como en monorepos npm/yarn). npm run necesita que Metro escale el árbol porque las deps transitivas viven en `node_modules/.npm run/{pkg}/node_modules` como symlinks.
 - Si Metro falla con `Unable to resolve "X" from "apps/mobile/app/..."`, normalmente es una dep transitiva que hay que **promover a direct dep**. Casos resueltos: `@expo/metro-runtime`, `react-native-css-interop`, `intl-pluralrules`.
 - `packages/shared` usa imports sin `.js` para que Metro los resuelva como `.ts`. `packages/db` mantiene `.js` (drizzle-kit lo ejecuta con NodeNext).
-- Tras añadir/cambiar deps, lanza con `pnpm dev:mobile -- --clear`.
+- Tras añadir/cambiar deps, lanza con `npm run dev:mobile -- --clear`.
 
 ### Auth desde móvil
 
@@ -275,4 +275,4 @@ Better-Auth con email/password, bearer tokens, SecureStore, login/register/logou
 
 ## Licencia
 
-Privado. Sin licencia pública aún.
+MIT
